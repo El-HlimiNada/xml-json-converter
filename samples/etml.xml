@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<journalseance>
+  <seance date="2026-12-01" type="course" rythmcard="158">
+    <duree>PT45M</duree>
+    <distance unites="kilometres">5.5</distance>
+    <lieu>Route Sefrou</lieu>
+    <commentaires>Milieu de matinée, un peu venteux.</commentaires>
+  </seance>
+  <seance date="2026-12-03" type="cyclisme" rythmcard="153">
+    <duree>PT2H30M</duree>
+    <distance unites="kilometres">40</distance>
+    <lieu>Forêt Ain Chkef</lieu>
+    <commentaires>Parcours en colline.</commentaires>
+  </seance>
+  <seance date="2026-12-05" type="natation" rythmcard="140">
+    <duree>PT1H</duree>
+    <distance unites="tours">30</distance>
+    <lieu>Piscine municipale de Fès</lieu>
+    <commentaires>Bonne séance.</commentaires>
+  </seance>
+</journalseance>

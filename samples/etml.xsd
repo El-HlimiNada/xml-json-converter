@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ETML (Endurance Training Markup Language) - rules of our data exchange language -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <!-- root element: a journal with 0..n training sessions -->
+  <xsd:element name="journalseance">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="seance" type="seanceType" minOccurs="0" maxOccurs="unbounded"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+
+  <!-- one session: 4 child elements + 3 attributes -->
+  <xsd:complexType name="seanceType">
+    <xsd:sequence>
+      <xsd:element name="duree" type="xsd:duration"/>
+      <xsd:element name="distance" type="distanceType"/>
+      <xsd:element name="lieu" type="xsd:string"/>
+      <xsd:element name="commentaires" type="xsd:string"/>
+    </xsd:sequence>
+    <xsd:attribute name="date" type="xsd:date" use="required"/>
+    <xsd:attribute name="type" type="typeType" use="required"/>
+    <xsd:attribute name="rythmcard" type="xsd:positiveInteger"/>
+  </xsd:complexType>
+
+  <!-- distance = a decimal value + a "unites" attribute -->
+  <xsd:complexType name="distanceType">
+    <xsd:simpleContent>
+      <xsd:extension base="xsd:decimal">
+        <xsd:attribute name="unites" type="unitesType" use="required"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+
+  <!-- enumerations -->
+  <xsd:simpleType name="unitesType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="miles"/>
+      <xsd:enumeration value="kilometres"/>
+      <xsd:enumeration value="tours"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+
+  <xsd:simpleType name="typeType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="course"/>
+      <xsd:enumeration value="natation"/>
+      <xsd:enumeration value="cyclisme"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+
+</xsd:schema>

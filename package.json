@@ -1,0 +1,17 @@
+{
+  "name": "xml-json-converter",
+  "version": "1.0.0",
+  "description": "Web app to convert XML <-> JSON <-> YAML with XSD validation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "Nada El Hlimi",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.3.0",
+    "fast-xml-parser": "^5.12.1",
+    "js-yaml": "^5.6.0",
+    "xmllint-wasm": "^5.3.0"
+  }
+}

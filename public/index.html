@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XML ⇄ JSON ⇄ YAML Converter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent:#c2527f; --accent-d:#a83f6a; --accent-l:#fbeef4;
+    --lav:#7c6bc4; --lav-l:#f1eefb; --ok:#2e8b6a; --ok-l:#eaf6f1;
+    --err:#c2414f; --err-l:#fdeff1;
+    --ink:#2d2a35; --mut:#7b7586; --line:#ece6ef; --bg:#faf7fb;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Poppins", "Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  .topbar { background:#fff; border-bottom:1px solid var(--line); }
+  .topbar .in { max-width:1200px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:14px; }
+  .mark { width:42px; height:42px; border-radius:12px; display:grid; place-items:center;
+          background:linear-gradient(135deg, var(--accent), var(--lav)); color:#fff; font-weight:600; font-size:15px; }
+  .topbar h1 { margin:0; font-size:18px; font-weight:600; }
+  .topbar p { margin:1px 0 0; font-size:13px; color:var(--mut); }
+  .pill { margin-left:auto; font-size:12px; font-weight:500; color:var(--accent-d); background:var(--accent-l);
+          padding:5px 12px; border-radius:999px; }
+  main { max-width:1200px; margin:0 auto; padding:24px 20px 40px; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:#fff; border:1px solid var(--line);
+         border-radius:14px; padding:12px 14px; margin-bottom:20px; box-shadow:0 2px 10px rgba(45,42,53,.04); }
+  .bar label { font-size:13px; font-weight:500; color:var(--mut); display:flex; align-items:center; gap:8px; }
+  .bar .sep { flex:1; }
+  select, button { font:inherit; font-size:14px; font-weight:500; padding:8px 14px; border-radius:10px;
+                   border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; transition:.15s;
+                   display:inline-flex; align-items:center; gap:7px; }
+  select { padding-right:10px; }
+  button:hover, select:hover { border-color:#d9cfe0; background:#fdfbfe; }
+  button svg { width:16px; height:16px; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; padding:8px 18px; }
+  button.primary:hover { background:var(--accent-d); }
+  button.ghost-ok { color:var(--ok); }
+  button.ghost-lav { color:var(--lav); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 16px 14px;
+           box-shadow:0 2px 10px rgba(45,42,53,.04); display:flex; flex-direction:column; }
+  .panel h2 { margin:0 0 12px; font-size:14px; font-weight:600; display:flex; align-items:center; gap:10px; }
+  .panel h2 .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); }
+  .panel.out h2 .dot { background:var(--lav); }
+  .panel.schema h2 .dot { background:var(--ok); }
+  .panel h2 .tag { font-size:11px; font-weight:600; letter-spacing:.5px; color:var(--accent-d); background:var(--accent-l);
+                   padding:2px 9px; border-radius:6px; }
+  .panel.out h2 .tag { color:var(--lav); background:var(--lav-l); }
+  .panel h2 .right { margin-left:auto; padding:3px 10px; font-size:12.5px; margin-top:-4px; margin-bottom:-4px; }
+  .panel h2 small { font-size:12px; color:var(--mut); font-weight:400; }
+  textarea { width:100%; min-height:330px; resize:vertical; font-family:"JetBrains Mono", Consolas, monospace; font-size:12.5px;
+             color:var(--ink); background:#fcfbfd; border:1px solid var(--line); border-radius:12px; padding:14px; line-height:1.55; }
+  textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-l); background:#fff; }
+  #xsd { min-height:180px; }
+  .full { grid-column:1 / -1; }
+  #status { margin-top:18px; padding:13px 16px; border-radius:12px; display:none; white-space:pre-wrap; font-size:14px; border-left:4px solid; }
+  #status.ok { display:block; background:var(--ok-l); color:var(--ok); border-color:var(--ok); }
+  #status.err { display:block; background:var(--err-l); color:var(--err); border-color:var(--err); }
+  footer { text-align:center; color:var(--mut); font-size:12.5px; padding:0 0 26px; }
+  footer span { color:var(--accent); }
+  @media (max-width:820px) { .grid { grid-template-columns:1fr; } .pill { display:none; } .bar .sep { display:none; } }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <div class="mark">&lt;/&gt;</div>
+  <div>
+    <h1>XML · JSON · YAML Converter</h1>
+    <p>Data exchange with XSD validation</p>
+  </div>
+  <span class="pill">Master WISD · Interoperability</span>
+</div></div>
+
+<main>
+  <div class="bar">
+    <label>From
+      <select id="from"><option>xml</option><option>json</option><option>yaml</option></select>
+    </label>
+    <button id="swap" title="Swap formats">⇄</button>
+    <label>To
+      <select id="to"><option>xml</option><option selected>json</option><option>yaml</option></select>
+    </label>
+    <span class="sep"></span><button class="primary" id="convert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>Convert</button>
+    <button class="ghost-ok" id="validate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Validate with XSD</button>
+    <button class="ghost-lav" id="sample"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Load ETML example</button>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2><span class="dot"></span>Input <span class="tag" id="inLabel">XML</span></h2>
+      <textarea id="input" spellcheck="false" placeholder="Paste your XML, JSON or YAML here"></textarea>
+    </div>
+    <div class="panel out">
+      <h2><span class="dot"></span>Output <span class="tag" id="outLabel">JSON</span> <button class="right" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span id="copyTxt">Copy</span></button></h2>
+      <textarea id="output" spellcheck="false" readonly></textarea>
+    </div>
+    <div class="panel full schema">
+      <h2><span class="dot"></span>XSD schema <small>optional · the rules used to validate the XML</small></h2>
+      <textarea id="xsd" spellcheck="false" placeholder="Paste the XSD here (leave empty to only check that the XML is well-formed)"></textarea>
+    </div>
+  </div>
+
+  <div id="status"></div>
+</main>
+<footer>Made with <span>♥</span> by Nada El Hlimi · supervised by Pr. El Habib Nfaoui</footer>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  // show a green (ok) or red (error) message
+  function showStatus(ok, text) {
+    const s = $("status");
+    s.className = ok ? "ok" : "err";
+    s.textContent = text;
+  }
+
+  // build a readable message from the validation result
+  function validationText(v) {
+    if (!v) return "";
+    if (v.wellFormed === false) return "❌ The XML is not well-formed:\n" + v.errors.join("\n");
+    if (v.checked && v.valid === false) return "❌ The XML is not valid against the XSD:\n" + v.errors.join("\n");
+    if (v.checked && v.valid) return "✅ The XML is well-formed and valid against the XSD.";
+    if (v.wellFormed) return "✅ The XML is well-formed (no XSD given, so no validation).";
+    return "";
+  }
+
+  function updateLabels() {
+    $("inLabel").textContent = $("from").value.toUpperCase();
+    $("outLabel").textContent = $("to").value.toUpperCase();
+  }
+
+  // call our REST API
+  async function post(url, body) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    return res.json();
+  }
+
+  $("convert").onclick = async () => {
+    const from = $("from").value, to = $("to").value;
+    if (from === to) return showStatus(false, "Choose two different formats.");
+    const data = await post("/api/convert", { from, to, input: $("input").value, xsd: $("xsd").value });
+    if (data.error) return showStatus(false, "❌ " + data.error);
+    $("output").value = data.output;
+    const msg = validationText(data.validation);
+    showStatus(data.ok, (data.ok ? "✅ Converted " + from.toUpperCase() + " → " + to.toUpperCase() + ".\n" : "") + msg);
+  };
+
+  $("validate").onclick = async () => {
+    // validate the XML that is in the input (or in the output if the output is XML)
+    const xml = $("from").value === "xml" ? $("input").value : $("output").value;
+    if (!xml.trim().startsWith("<")) return showStatus(false, "There is no XML to validate.");
+    const data = await post("/api/validate", { xml, xsd: $("xsd").value });
+    if (data.error) return showStatus(false, "❌ " + data.error);
+    showStatus(data.wellFormed && data.valid !== false, validationText(data));
+  };
+
+  $("sample").onclick = async () => {
+    const data = await (await fetch("/api/samples")).json();
+    $("from").value = "xml"; $("to").value = "json"; updateLabels();
+    $("input").value = data.xml;
+    $("xsd").value = data.xsd;
+    $("output").value = "";
+    showStatus(true, "ETML example loaded. Click Convert.");
+  };
+
+  $("swap").onclick = () => {
+    const f = $("from").value;
+    $("from").value = $("to").value; $("to").value = f;
+    if ($("output").value) { $("input").value = $("output").value; $("output").value = ""; }
+    updateLabels();
+  };
+
+  $("copy").onclick = () => {
+    navigator.clipboard.writeText($("output").value);
+    $("copyTxt").textContent = "Copied";
+    setTimeout(() => $("copyTxt").textContent = "Copy", 1200);
+  };
+  $("from").onchange = $("to").onchange = updateLabels;
+</script>
+</body>
+</html>
