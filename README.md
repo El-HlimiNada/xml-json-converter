@@ -60,7 +60,10 @@ The JSON must have **one root key**, like an XML document has one root element.
 ## Project structure
 
 ```
-server.js            REST API + static web page
+app.js               Express app: REST API + static web page
+server.js            starts the app on the PC (npm start)
+api/index.js         entry point for Vercel (online hosting)
+vercel.json          Vercel configuration
 src/converter.js     conversion and validation logic
 public/index.html    user interface
 samples/etml.xml     example document
