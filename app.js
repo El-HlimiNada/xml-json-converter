@@ -14,12 +14,18 @@ app.use(express.static(path.join(__dirname, "public")));   // serve the web page
 
 const FORMATS = ["xml", "json", "yaml"];
 
-// GET /api/samples -> the ETML example (XML + XSD)
-app.get("/api/samples", (req, res) => {
-  res.json({
-    xml: fs.readFileSync(path.join(__dirname, "samples", "etml.xml"), "utf8"),
-    xsd: fs.readFileSync(path.join(__dirname, "samples", "etml.xsd"), "utf8")
-  });
+// GET /api/samples -> the ETML example in the 3 formats (XML, JSON, YAML) + its XSD
+// The JSON and YAML versions are made from the XML file with our own converter.
+app.get("/api/samples", async (req, res) => {
+  try {
+    const xml = fs.readFileSync(path.join(__dirname, "samples", "etml.xml"), "utf8");
+    const xsd = fs.readFileSync(path.join(__dirname, "samples", "etml.xsd"), "utf8");
+    const json = (await convert("xml", "json", xml, xsd)).output;
+    const yaml = (await convert("xml", "yaml", xml, xsd)).output;
+    res.json({ xml, json, yaml, xsd });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
 });
 
 // POST /api/validate  body: { xml, xsd }

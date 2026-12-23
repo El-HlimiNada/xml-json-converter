@@ -84,7 +84,7 @@
     </label>
     <span class="sep"></span><button class="primary" id="convert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>Convert</button>
     <button class="ghost-ok" id="validate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Validate with XSD</button>
-    <button class="ghost-lav" id="sample"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Load ETML example</button>
+    <button class="ghost-lav" id="sample"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Load example</button>
   </div>
 
   <div class="grid">
@@ -160,13 +160,16 @@
     showStatus(data.wellFormed && data.valid !== false, validationText(data));
   };
 
+  // load the ETML example in the format chosen in "From"
   $("sample").onclick = async () => {
     const data = await (await fetch("/api/samples")).json();
-    $("from").value = "xml"; $("to").value = "json"; updateLabels();
-    $("input").value = data.xml;
+    const from = $("from").value;
+    if ($("to").value === from) $("to").value = from === "json" ? "xml" : "json";  // never the same format
+    updateLabels();
+    $("input").value = data[from];
     $("xsd").value = data.xsd;
     $("output").value = "";
-    showStatus(true, "ETML example loaded. Click Convert.");
+    showStatus(true, "ETML example loaded in " + from.toUpperCase() + ". Click Convert.");
   };
 
   $("swap").onclick = () => {

@@ -9,7 +9,7 @@ The XML is checked with an **XML parser** (well-formed) and validated against an
 
 👉 https://xml-json-converter-five.vercel.app
 
-Hosted for free on Vercel (no installation needed: open the link, click **Load ETML example**, then **Convert**).
+Hosted for free on Vercel (no installation needed: open the link, choose a format in **From**, click **Load example**, then **Convert**).
 
 ## Features
 
@@ -19,7 +19,7 @@ Hosted for free on Vercel (no installation needed: open the link, click **Load E
   - XML input → validated **before** the conversion
   - XML output → validated **after** the conversion
 - Clear error messages (line number, broken XSD rule)
-- Example included: **ETML** (Endurance Training Markup Language, the training-sessions journal)
+- Example included: **ETML** (Endurance Training Markup Language, the training-sessions journal), available in XML, JSON and YAML
 
 ## Technologies
 
@@ -44,7 +44,7 @@ Then open http://localhost:3000
 
 | Method | URL | Body | Result |
 |---|---|---|---|
-| GET | `/api/samples` | - | the ETML example (XML + XSD) |
+| GET | `/api/samples` | - | the ETML example in XML, JSON and YAML + its XSD |
 | POST | `/api/validate` | `{ "xml": "...", "xsd": "..." }` | well-formed? valid? errors |
 | POST | `/api/convert` | `{ "from": "xml", "to": "json", "input": "...", "xsd": "..." }` | converted text + validation |
 
