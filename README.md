@@ -5,6 +5,12 @@ Mini project for the module **Échange de données et interopérabilité** (Mast
 A Node.js web application that converts data between **XML**, **JSON** and **YAML**.
 The XML is checked with an **XML parser** (well-formed) and validated against an **XSD schema** (valid).
 
+## Live demo
+
+👉 https://xml-json-converter-five.vercel.app
+
+Hosted for free on Vercel (no installation needed: open the link, click **Load ETML example**, then **Convert**).
+
 ## Features
 
 - XML → JSON, JSON → XML
